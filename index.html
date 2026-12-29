@@ -282,11 +282,11 @@ method:'POST',
 headers:{'Content-Type':'application/json',Accept:'application/json'},
 body:JSON.stringify({name:document.getElementById('name').value,email:document.getElementById('email').value,message:document.getElementById('msg').value,_subject:'New message from your portfolio'})
 }).then(function(r){return r.json()}).then(function(d){
-if(String(d.success)!=='true')throw new Error();
+if(String(d.success)!=='true')throw new Error(d.message||'');
 form.reset();
 status.textContent='Message sent. Thank you.'
-}).catch(function(){
-status.textContent='Could not send. Please email shravankumar.gupta@outlook.com directly.'
+}).catch(function(err){
+status.textContent='Could not send. '+(err&&err.message?err.message+' ':'')+'Please email shravankumar.gupta@outlook.com directly.'
 }).then(function(){button.disabled=false})
 });
 </script>
