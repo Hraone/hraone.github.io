@@ -85,6 +85,22 @@ h2::before{content:"=# ";color:var(--accent)}
 .timeline{margin-left:104px}
 .timeline li::after{content:attr(data-years);position:absolute;right:calc(100% + 18px);top:2px;white-space:nowrap;font:600 .9rem ui-monospace,Consolas,Menlo,monospace;color:var(--accent)}
 @media (max-width:700px){.timeline{margin-left:84px}.timeline li::after{font-size:.75rem;right:calc(100% + 14px);top:4px}}
+dialog{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0 24px 24px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:24px 0 8px}
+#close{float:right;margin-top:16px;font-size:1.3rem;line-height:1;padding:4px 10px}
+label{display:block;margin:16px 0 4px;font-weight:500}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px}
+form button{margin-top:16px;padding:8px 18px}
+#modal{--bg:#0c0f12;--ink:#d6e2d8;--muted:#8fa196;--line:#2c3a32;--accent:#6fd68f;color-scheme:dark;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;font-size:.95rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#modal h2{margin:0 -24px 16px;padding:12px 24px;background:#1b2127;border-bottom:1px solid var(--line);font-size:.95rem}
+#modal h2::before{content:none}
+#close{margin:7px -12px 0 0;border:0}
+#modal label::before{content:"> ";color:var(--accent)}
+#modal .muted::before{content:"$ ";color:var(--accent)}
+#modal input,#modal textarea{border:0;border-bottom:1px solid var(--line);border-radius:0;font-family:inherit;caret-color:var(--accent)}
+#modal input:focus,#modal textarea:focus{outline:1px solid var(--accent)}
+#modal form button{font-family:inherit;color:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -156,7 +172,12 @@ h2::before{content:"=# ";color:var(--accent)}
   </section>
   <section class="wrap" id="contact">
     <h2>Contact</h2>
-    <p>See my code on <a href="https://github.com/hraone">GitHub</a>, or connect with me on <a href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">LinkedIn</a>.</p>
+    <div>
+      <p>Open to conversations about database work.</p>
+      <p><a href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">LinkedIn</a></p>
+      <p><a href="https://github.com/hraone">GitHub</a></p>
+      <p><button type="button" id="open">Write me a message</button></p>
+    </div>
   </section>
 </main>
 <footer class="wrap">© 2026 Shravan Kumar Gupta</footer>
@@ -215,6 +236,38 @@ if(k<1)frame=requestAnimationFrame(step)
 }
 frame=requestAnimationFrame(step)
 },{threshold:.6}).observe(box)
+})();
+</script>
+<dialog id="modal" aria-labelledby="mt">
+  <button type="button" id="close" aria-label="Close">×</button>
+  <h2 id="mt">shravan@portfolio: ~/contact</h2>
+  <p class="muted">Write your message here, then send it to me on LinkedIn.</p>
+  <form id="f">
+    <label for="name">Your name</label>
+    <input id="name" autocomplete="name" required>
+    <label for="msg">Message</label>
+    <textarea id="msg" rows="6" required></textarea>
+    <button type="submit">Copy message and open LinkedIn</button>
+    <p id="status" role="status"></p>
+  </form>
+</dialog>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){
+e.preventDefault();
+var status=document.getElementById('status'),url='https://www.linkedin.com/in/shravan-kumar-gupta-287330196/';
+var text=document.getElementById('msg').value+'\n\nFrom '+document.getElementById('name').value;
+var tab=window.open('','_blank');
+function done(message){status.textContent=message;if(tab){tab.opener=null;tab.location=url}}
+if(!navigator.clipboard){if(tab)tab.close();status.textContent='Copying is not available here. Copy your message, then open LinkedIn below.';return}
+navigator.clipboard.writeText(text).then(function(){done('Message copied. Paste it into a LinkedIn message.')},function(){if(tab)tab.close();status.textContent='Could not copy. Copy your message, then open LinkedIn below.'})
+});
+</script>
+<script>
+(function(){
+var d=document.getElementById('modal');
+document.getElementById('open').addEventListener('click',function(){document.getElementById('status').textContent='';d.showModal()});
+document.getElementById('close').addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()})
 })();
 </script>
 </body>
