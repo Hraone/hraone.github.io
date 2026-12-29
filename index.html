@@ -56,6 +56,22 @@ nav a[aria-current]{color:var(--accent);font-weight:600}
 @media (min-width:701px){body{padding-left:180px}nav{left:24px;gap:16px}nav a[aria-current]{font-size:1.5rem}}
 @media (max-width:700px){.wrap{padding-right:40px}nav{order:0;width:auto;right:6px;gap:0;align-items:center}nav a{display:flex;align-items:center;justify-content:center;width:28px;height:32px;padding:0;font-size:0}nav a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);transition:width .2s,height .2s}nav a[aria-current]::before{width:16px;height:16px;background:var(--accent)}}
 @media (prefers-reduced-motion:reduce){nav a,nav a::before{transition:none}}
+header{position:sticky;top:0;z-index:8;width:auto;background:var(--bg)}
+html{scroll-padding-top:76px}
+section{min-height:calc(100vh - 76px);min-height:calc(100svh - 76px)}
+@media (min-width:701px){header{margin-left:-180px}}
+:root{--g1:rgba(127,127,127,.18);--g2:rgba(127,127,127,0);--on:var(--ink)}
+@media (min-width:701px){nav a{padding:6px 14px;border-radius:4px;background:linear-gradient(90deg,var(--g1),var(--g2)) left/0% 100% no-repeat;transition:background-size .4s,font-size .2s,color .3s}nav a[aria-current],nav a[aria-current]:hover{color:var(--on);background-size:100% 100%;text-decoration:none}}
+@media (max-width:700px){nav a[aria-current]::before{background:linear-gradient(135deg,var(--ink),var(--muted))}}
+@media (prefers-reduced-motion:reduce){nav a{transition:none}}
+header.wrap{width:auto}
+nav a,h2,#theme{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+h2::before{content:"=# ";color:var(--accent)}
+@media (min-width:701px){nav a,nav a[aria-current],nav a[aria-current]:hover{padding:4px 0;background:none;color:var(--ink);font-size:1rem}nav a::before{content:"> ";visibility:hidden}nav a[aria-current],nav a[aria-current]:hover{color:var(--accent);font-size:1.15rem}nav a[aria-current]::before{visibility:visible}nav a[aria-current]::after{content:"_";animation:blink 1s steps(1) infinite}}
+@media (max-width:700px){nav a::before,nav a[aria-current]::before{border-radius:0}}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){nav a[aria-current]::after{animation:none}}
+@media (min-width:701px){nav a,nav a[aria-current],nav a[aria-current]:hover{padding:6px 12px;margin-left:-12px;text-decoration:none}nav a[aria-current],nav a[aria-current]:hover{background:#000;color:#fff}}
 </style>
 </head>
 <body>
