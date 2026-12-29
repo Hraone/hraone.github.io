@@ -73,6 +73,8 @@ h2::before{content:"=# ";color:var(--accent)}
 @media (prefers-reduced-motion:reduce){nav a[aria-current]::after{animation:none}}
 @media (min-width:701px){nav a,nav a[aria-current],nav a[aria-current]:hover{padding:6px 12px;margin-left:-12px;text-decoration:none}nav a[aria-current],nav a[aria-current]:hover{background:#000;color:#fff}}
 @media (min-width:701px){nav a:hover:not([aria-current]){background:rgba(127,127,127,.18)}}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){@media (min-width:701px){nav a[aria-current]{transform-origin:left center;animation:pop .45s ease-out}}@media (max-width:700px){nav a[aria-current]::before{animation:pop .45s ease-out}}}
 </style>
 </head>
 <body>
@@ -163,4 +165,4 @@ mark()
 })();
 </script>
 </body>
-</html>
+</html>                            
