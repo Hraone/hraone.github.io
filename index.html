@@ -108,6 +108,7 @@ form button{margin-top:16px;padding:8px 18px}
 .card span span{color:var(--muted);font-size:.9rem}
 .card img,.badge{width:56px;height:56px;flex:none}
 .badge{display:grid;place-items:center;background:#0a66c2;color:#fff;font-weight:700;font-size:1.6rem}
+.email-badge{background:#52677d;font-size:1.8rem}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #modal{--accent:#6fd68f}}
 :root[data-theme="dark"] #modal{--accent:#6fd68f}
 </style>
@@ -203,8 +204,11 @@ form button{margin-top:16px;padding:8px 18px}
     <h2>Contact</h2>
     <div>
       <p>Open to conversations about database work.</p>
-      <p>Email: <a href="mailto:shravankumar.gupta@outlook.com">shravankumar.gupta@outlook.com</a></p>
       <div class="cards">
+        <a class="card" href="mailto:shravankumar.gupta@outlook.com">
+          <span class="badge email-badge" aria-hidden="true">@</span>
+          <span><strong>Email</strong><span>shravankumar.gupta@outlook.com</span><span>Send me an email</span></span>
+        </a>
         <a class="card" href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">
           <span class="badge" aria-hidden="true">in</span>
           <span><strong>Shravan Kumar Gupta</strong><span>Database Engineer at 3Di Systems</span><span>View LinkedIn profile</span></span>
