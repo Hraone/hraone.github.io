@@ -46,6 +46,16 @@ footer{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;col
 #theme:hover{transform:translateY(-3px)}
 footer{padding-bottom:96px}
 @media (prefers-reduced-motion:reduce){#theme{transition:none}}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+section{min-height:100vh;min-height:100svh;align-content:center;scroll-snap-align:start}
+.intro{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 90px);min-height:calc(100svh - 90px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}}
+nav{position:fixed;z-index:9;top:50%;transform:translateY(-50%);flex-direction:column;flex-wrap:nowrap}
+nav a{transition:font-size .2s}
+nav a[aria-current]{color:var(--accent);font-weight:600}
+@media (min-width:701px){body{padding-left:180px}nav{left:24px;gap:16px}nav a[aria-current]{font-size:1.5rem}}
+@media (max-width:700px){.wrap{padding-right:40px}nav{order:0;width:auto;right:6px;gap:0;align-items:center}nav a{display:flex;align-items:center;justify-content:center;width:28px;height:32px;padding:0;font-size:0}nav a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);transition:width .2s,height .2s}nav a[aria-current]::before{width:16px;height:16px;background:var(--accent)}}
+@media (prefers-reduced-motion:reduce){nav a,nav a::before{transition:none}}
 </style>
 </head>
 <body>
@@ -115,6 +125,24 @@ label()
 });
 mq.addEventListener('change',label);
 label()
+})();
+</script>
+<script>
+(function(){
+var links=document.querySelectorAll('nav a');
+function mark(){
+var current=null;
+links.forEach(function(a){
+if(document.querySelector(a.getAttribute('href')).getBoundingClientRect().top<=innerHeight/2)current=a
+});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)current=links[links.length-1];
+links.forEach(function(a){
+if(a===current)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')
+})
+}
+addEventListener('scroll',mark,{passive:true});
+addEventListener('resize',mark);
+mark()
 })();
 </script>
 </body>
