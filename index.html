@@ -29,6 +29,9 @@ a{color:var(--accent);text-underline-offset:4px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 nav{display:flex;flex-wrap:wrap;gap:8px 32px}
 h3{font-size:1.05rem;font-weight:500}
+h4{font-size:1rem;font-weight:500}
+.group{color:var(--accent);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
+article+.group{margin-top:40px}
 article+article{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
 section p+p{margin-top:12px}
 .muted{color:var(--muted)}
@@ -133,18 +136,46 @@ form button{margin-top:16px;padding:8px 18px}
   .hero-glyph{flex-basis:132px;width:132px}
 }
 
+.links{display:flex;flex-wrap:wrap;gap:8px 24px}
+.links a{margin:0}
+#theme,#theme:hover{position:fixed;top:0;bottom:auto;right:clamp(12px,3vw,40px);width:44px;height:112px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;transform-origin:top center}
+#theme::before{content:"";position:absolute;left:21px;top:0;width:2px;height:84px;background:var(--muted)}
+#theme span{position:absolute;left:8px;bottom:0;width:28px;height:30px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#e0a020 60%,#8a5a00);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#theme[aria-checked="false"] span{background:radial-gradient(circle at 35% 30%,#eef1f4,#8b96a2 60%,#4b5560)}
+#theme.pull{animation:pull .6s ease-out}
+@keyframes pull{0%{transform:translateY(0)}25%{transform:translateY(18px)}50%{transform:translateY(-7px)}70%{transform:translateY(5px)}85%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#theme.pull{animation:none}}
+#theme,#theme:hover{height:calc(100vh - 24px);height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));pointer-events:none}
+#theme::before{height:calc(100% - 50px);background:var(--ink)}
+#theme span,#theme[aria-checked="false"] span{pointer-events:auto;left:5px;width:34px;height:52px;border-radius:12px 12px 7px 7px;background:linear-gradient(90deg,#fff,#f4f6f8 60%,#cfd5dc);border:1px solid #b9c1c9}
+#theme span::before{content:"";position:absolute;left:12px;top:22px;width:8px;height:8px;border-radius:50%;background:#e0a020}
+#theme[aria-checked="false"] span::before{background:#59636e}
+#theme:focus-visible{outline:none}
+#theme:focus-visible span{outline:2px solid var(--accent);outline-offset:3px}
+@media (min-width:701px){main .wrap,footer.wrap,header.wrap{padding-right:96px}}
+@media (max-width:700px){#theme,#theme:hover{right:0}nav{right:auto;left:6px}.wrap{padding-left:42px;padding-right:44px}}
+#theme,#theme:hover{left:0;right:auto;top:0;bottom:auto;width:44px;height:60px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#theme:active{cursor:grabbing}
+#theme::before{content:none}
+#theme span,#theme[aria-checked="false"] span{top:0;bottom:auto}
+#rope{position:fixed;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:9;fill:none;stroke:var(--ink);stroke-width:2}
+#hint{position:absolute;right:100%;top:16px;white-space:nowrap;font:600 .8rem ui-monospace,Consolas,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+#theme,#theme:hover{transition:none}
+.nophoto{font:700 2.4rem ui-monospace,Consolas,Menlo,monospace}
+.hero-glyph.nophoto::after{content:"SG";display:grid;place-items:center;color:var(--accent)}
 </style>
 </head>
 <body>
 <header class="wrap">
   <strong>Shravan Kumar Gupta</strong>
   <nav><a href="#about">About</a><a href="#experience">Experience</a><a href="#expertise">Expertise</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
-  <button id="theme" type="button"></button>
+  <button id="theme" type="button" role="switch" aria-label="Light"><span aria-hidden="true"></span><em id="hint" aria-hidden="true">pull me</em></button>
 </header>
 <main>
   <div class="wrap intro">
     <div class="hero-glyph" aria-label="Portrait of Shravan Kumar Gupta">
-      <img src="assets/shravan.webp" alt="Shravan Kumar Gupta" width="146" height="146" fetchpriority="high">
+      <img src="assets/shravan.webp" alt="Shravan Kumar Gupta" width="146" height="146" fetchpriority="high" onerror="this.parentNode.classList.add('nophoto');this.remove()">
     </div>
     <div class="hero-copy">
       <h1>Engineering reliable data systems.</h1>
@@ -199,13 +230,19 @@ form button{margin-top:16px;padding:8px 18px}
   <section class="wrap" id="projects">
     <h2>Projects</h2>
     <div>
+      <h3 class="group">Professional</h3>
       <article>
-        <h3>Minto</h3>
+        <h4>Regulatory and case management portal</h4>
+        <p class="muted">Database development on a PostgreSQL-based portal at 3Di Systems.</p>
+      </article>
+      <h3 class="group">Personal</h3>
+      <article>
+        <h4>Minto</h4>
         <p class="muted">A personal finance and expense management application built with Flask and Supabase.</p>
-        <p><a href="https://github.com/hraone/minto" target="_blank" rel="noopener noreferrer">View Minto on GitHub</a></p>
+        <p class="links"><a href="https://minto.up.railway.app/" target="_blank" rel="noopener noreferrer">Open Minto</a><a href="https://github.com/hraone/minto" target="_blank" rel="noopener noreferrer">View Minto on GitHub</a></p>
       </article>
       <article>
-        <h3>Milio</h3>
+        <h4>Milio</h4>
         <p class="muted">A private two-person relationship application built with React and Supabase.</p>
         <p><a href="https://github.com/hraone/milio" target="_blank" rel="noopener noreferrer">View Milio on GitHub</a></p>
       </article>
@@ -234,7 +271,7 @@ form button{margin-top:16px;padding:8px 18px}
         </a>
         <button type="button" class="card contact-card" id="open">
           <span class="badge message-badge" aria-hidden="true">✉</span>
-          <span class="card-copy"><strong>Contact Us</strong><span>Have a question or opportunity?</span><span>Write me a message</span></span>
+          <span class="card-copy"><strong>Contact me</strong><span>Have a question or opportunity?</span><span>Write me a message</span></span>
         </button>
       </div>
     </div>
@@ -245,13 +282,33 @@ form button{margin-top:16px;padding:8px 18px}
 (function(){
 var root=document.documentElement,btn=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
 function dark(){return root.dataset.theme?root.dataset.theme==='dark':mq.matches}
-function label(){btn.textContent=dark()?'$ ./lights-on':'$ ./lights-of';btn.title=dark()?'Switch to light mode':'Switch to dark mode';btn.setAttribute('aria-label',(dark()?'Dark mode: ':'Light mode: ')+btn.textContent+'. '+btn.title)}
+function label(){btn.setAttribute('aria-checked',String(!dark()));btn.title=dark()?'Switch to light mode':'Switch to dark mode';}
 btn.addEventListener('click',function(){
 var next=dark()?'light':'dark';
+function apply(){
 root.dataset.theme=next;
 try{localStorage.setItem('theme',next)}catch(e){}
 label()
+}
+click();
+if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
+var c=btn.firstElementChild.getBoundingClientRect(),x=c.left+c.width/2,y=c.top+c.height/2;
+var end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+document.startViewTransition(apply).ready.then(function(){
+root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},{duration:500,easing:'ease-in',pseudoElement:'::view-transition-new(root)'})
+}).catch(function(){})
 });
+var audio;
+function click(){
+try{
+audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+audio.resume();
+var o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(200,t+.04);
+g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);
+o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.06)
+}catch(e){}
+}
 mq.addEventListener('change',label);
 label()
 })();
@@ -343,6 +400,98 @@ d.addEventListener('click',function(e){if(e.target===d)d.close()})
 fetch('https://api.github.com/users/hraone').then(function(r){return r.ok?r.json():null}).then(function(u){
 if(u)document.getElementById('ghinfo').textContent=u.public_repos+' public repositories'
 }).catch(function(){});
+</script>
+<svg id="rope" aria-hidden="true"><path></path></svg>
+<script>
+(function(){
+var b=document.getElementById('theme'),path=document.querySelector('#rope path'),still=matchMedia('(prefers-reduced-motion: reduce)');
+var N=16,p=[],len=0,lv=0,drag=false,moved=false,sx=0,sy=0,ox=0,oy=0,cx=0,cy=0,frame=0,last=0;
+function rest(){
+var w=document.documentElement.clientWidth;
+return{x:w-(w<=700?22:Math.min(Math.max(w*.03,12),40)+22),y:innerHeight-140}
+}
+function total(){return rest().y+10}
+function line(x,y){
+var r=rest();
+for(var i=0;i<=N;i++){
+var px=r.x+(x-r.x)*i/N,py=-10+(y+10)*i/N;
+p[i]={x:px,y:py,px:px,py:py}
+}
+}
+function draw(){
+var e=p[N],q=p[N-1],d='M'+p[0].x+' '+p[0].y;
+for(var i=1;i<N;i++)d+=' Q'+p[i].x+' '+p[i].y+' '+(p[i].x+p[i+1].x)/2+' '+(p[i].y+p[i+1].y)/2;
+path.setAttribute('d',d+' L'+e.x+' '+e.y);
+b.style.transform='translate('+(e.x-22)+'px,'+e.y+'px) rotate('+Math.atan2(q.x-e.x,e.y-q.y)+'rad)'
+}
+function tick(){
+var r=rest(),t=total(),i,k;
+if(drag&&moved)len=Math.max(t,Math.hypot(cx-r.x,cy+10));
+else{lv=(lv+(t-len)*.12)*.85;len+=lv}
+p[0].x=p[0].px=r.x;
+for(i=1;i<=N;i++){
+var n=p[i],vx=(n.x-n.px)*.985,vy=(n.y-n.py)*.985;
+n.px=n.x;n.py=n.y;n.x+=vx;n.y+=vy+.7
+}
+var seg=len/N;
+for(k=0;k<40;k++){
+if(drag&&moved){p[N].x=cx;p[N].y=cy}
+for(i=0;i<N;i++){
+var u=p[i],v=p[i+1],dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy);
+if(d<=seg)continue;
+var wu=i===0?0:1,wv=i+1===N?(drag&&moved?0:.3):1,f=(d-seg)/d/(wu+wv||1);
+u.x+=dx*f*wu;u.y+=dy*f*wu;v.x-=dx*f*wv;v.y-=dy*f*wv
+}
+}
+}
+function run(now){
+var steps=last?Math.min(Math.round((now-last)/16.7),4):1;
+if(steps){last=now;while(steps--)tick();draw()}
+var moving=drag||Math.abs(lv)>.05||p.some(function(n){return Math.abs(n.x-n.px)+Math.abs(n.y-n.py)>.08});
+if(moving)frame=requestAnimationFrame(run);else frame=0
+}
+function start(){if(!frame){last=0;frame=requestAnimationFrame(run)}}
+function home(){
+cancelAnimationFrame(frame);frame=0;
+var r=rest();len=total();lv=0;line(r.x,r.y);draw()
+}
+function used(){
+var h=document.getElementById('hint');
+if(h)h.remove();
+try{localStorage.setItem('ropeUsed','1')}catch(e){}
+}
+function release(e){
+if(!drag)return;
+var pulled=e.type==='pointerup'&&moved&&p[N].y-rest().y>40;
+drag=false;
+if(still.matches)home();else start();
+if(pulled)b.click()
+}
+b.addEventListener('pointerdown',function(e){
+if(e.button)return;
+used();
+drag=true;moved=false;sx=e.clientX;sy=e.clientY;ox=p[N].x-sx;oy=p[N].y-sy;
+b.setPointerCapture(e.pointerId)
+});
+b.addEventListener('pointermove',function(e){
+if(!drag)return;
+if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)moved=true;
+if(!moved)return;
+cx=e.clientX+ox;cy=e.clientY+oy;
+if(still.matches){len=total();line(cx,cy);draw()}else start()
+});
+b.addEventListener('pointerup',release);
+b.addEventListener('pointercancel',release);
+b.addEventListener('click',function(e){
+used();
+if(moved&&e.detail){e.stopImmediatePropagation();return}
+if(!still.matches){lv+=9;start()}
+},true);
+addEventListener('resize',home);
+home();
+try{if(localStorage.getItem('ropeUsed'))document.getElementById('hint').remove()}catch(e){}
+if(!still.matches){for(var i=1;i<=N;i++)p[i].px-=i*.25;start()}
+})();
 </script>
 </body>
 </html>
