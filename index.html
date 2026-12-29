@@ -277,10 +277,10 @@ e.preventDefault();
 var form=e.target,status=document.getElementById('status'),button=form.querySelector('button[type="submit"]');
 button.disabled=true;
 status.textContent='Sending...';
-fetch('https://formsubmit.co/ajax/shravankumar.gupta@outlook.com',{
+fetch('https://api.web3forms.com/submit',{
 method:'POST',
 headers:{'Content-Type':'application/json',Accept:'application/json'},
-body:JSON.stringify({name:document.getElementById('name').value,email:document.getElementById('email').value,message:document.getElementById('msg').value,_subject:'New message from your portfolio'})
+body:JSON.stringify({access_key:'0a968ea9-09af-48e0-9bc3-b4d50eab6c69',name:document.getElementById('name').value,email:document.getElementById('email').value,message:document.getElementById('msg').value,subject:'New message from your portfolio'})
 }).then(function(r){return r.json()}).then(function(d){
 if(String(d.success)!=='true')throw new Error(d.message||'');
 form.reset();
