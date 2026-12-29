@@ -101,6 +101,13 @@ form button{margin-top:16px;padding:8px 18px}
 #modal input,#modal textarea{border:0;border-bottom:1px solid var(--line);border-radius:0;font-family:inherit;caret-color:var(--accent)}
 #modal input:focus,#modal textarea:focus{outline:1px solid var(--accent)}
 #modal form button{font-family:inherit;color:var(--accent);border-color:var(--accent)}
+.cards{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0}
+.card{display:flex;gap:14px;align-items:center;flex:1 1 280px;max-width:420px;padding:16px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--accent);background:rgba(127,127,127,.1)}
+.card>span:last-child{display:flex;flex-direction:column;min-width:0}
+.card span span{color:var(--muted);font-size:.9rem}
+.card img,.badge{width:56px;height:56px;flex:none}
+.badge{display:grid;place-items:center;background:#0a66c2;color:#fff;font-weight:700;font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -174,8 +181,16 @@ form button{margin-top:16px;padding:8px 18px}
     <h2>Contact</h2>
     <div>
       <p>Open to conversations about database work.</p>
-      <p><a href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">LinkedIn</a></p>
-      <p><a href="https://github.com/hraone">GitHub</a></p>
+      <div class="cards">
+        <a class="card" href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">
+          <span class="badge" aria-hidden="true">in</span>
+          <span><strong>Shravan Kumar Gupta</strong><span>Database Engineer at 3Di Systems</span><span>View LinkedIn profile</span></span>
+        </a>
+        <a class="card" href="https://github.com/hraone">
+          <img src="https://github.com/hraone.png?size=112" alt="" width="56" height="56" loading="lazy">
+          <span><strong>Hraone</strong><span id="ghinfo">Code and side projects</span><span>View GitHub profile</span></span>
+        </a>
+      </div>
       <p><button type="button" id="open">Write me a message</button></p>
     </div>
   </section>
@@ -269,6 +284,11 @@ document.getElementById('open').addEventListener('click',function(){document.get
 document.getElementById('close').addEventListener('click',function(){d.close()});
 d.addEventListener('click',function(e){if(e.target===d)d.close()})
 })();
+</script>
+<script>
+fetch('https://api.github.com/users/hraone').then(function(r){return r.ok?r.json():null}).then(function(u){
+if(u)document.getElementById('ghinfo').textContent=u.public_repos+' public repositories'
+}).catch(function(){});
 </script>
 </body>
 </html>
