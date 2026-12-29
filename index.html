@@ -92,8 +92,8 @@ dialog h2{margin:24px 0 8px}
 label{display:block;margin:16px 0 4px;font-weight:500}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px}
 form button{margin-top:16px;padding:8px 18px}
-#modal{--bg:#0c0f12;--ink:#d6e2d8;--muted:#8fa196;--line:#2c3a32;--accent:#6fd68f;color-scheme:dark;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;font-size:.95rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#modal h2{margin:0 -24px 16px;padding:12px 24px;background:#1b2127;border-bottom:1px solid var(--line);font-size:.95rem}
+#modal{--accent:#1a7438;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;font-size:.95rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#modal h2{margin:0 -24px 16px;padding:12px 24px;background:rgba(127,127,127,.14);border-bottom:1px solid var(--line);font-size:.95rem}
 #modal h2::before{content:none}
 #close{margin:7px -12px 0 0;border:0}
 #modal label::before{content:"> ";color:var(--accent)}
@@ -108,6 +108,8 @@ form button{margin-top:16px;padding:8px 18px}
 .card span span{color:var(--muted);font-size:.9rem}
 .card img,.badge{width:56px;height:56px;flex:none}
 .badge{display:grid;place-items:center;background:#0a66c2;color:#fff;font-weight:700;font-size:1.6rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #modal{--accent:#6fd68f}}
+:root[data-theme="dark"] #modal{--accent:#6fd68f}
 </style>
 </head>
 <body>
@@ -181,6 +183,7 @@ form button{margin-top:16px;padding:8px 18px}
     <h2>Contact</h2>
     <div>
       <p>Open to conversations about database work.</p>
+      <p>Email: <a href="mailto:shravankumar.gupta@outlook.com">shravankumar.gupta@outlook.com</a></p>
       <div class="cards">
         <a class="card" href="https://www.linkedin.com/in/shravan-kumar-gupta-287330196/">
           <span class="badge" aria-hidden="true">in</span>
@@ -256,25 +259,35 @@ frame=requestAnimationFrame(step)
 <dialog id="modal" aria-labelledby="mt">
   <button type="button" id="close" aria-label="Close">×</button>
   <h2 id="mt">shravan@portfolio: ~/contact</h2>
-  <p class="muted">Write your message here, then send it to me on LinkedIn.</p>
+  <p class="muted">Write your message here and it will reach me by email.</p>
   <form id="f">
     <label for="name">Your name</label>
     <input id="name" autocomplete="name" required>
+    <label for="email">Your email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
     <label for="msg">Message</label>
     <textarea id="msg" rows="6" required></textarea>
-    <button type="submit">Copy message and open LinkedIn</button>
+    <button type="submit">Send message</button>
     <p id="status" role="status"></p>
   </form>
 </dialog>
 <script>
 document.getElementById('f').addEventListener('submit',function(e){
 e.preventDefault();
-var status=document.getElementById('status'),url='https://www.linkedin.com/in/shravan-kumar-gupta-287330196/';
-var text=document.getElementById('msg').value+'\n\nFrom '+document.getElementById('name').value;
-var tab=window.open('','_blank');
-function done(message){status.textContent=message;if(tab){tab.opener=null;tab.location=url}}
-if(!navigator.clipboard){if(tab)tab.close();status.textContent='Copying is not available here. Copy your message, then open LinkedIn below.';return}
-navigator.clipboard.writeText(text).then(function(){done('Message copied. Paste it into a LinkedIn message.')},function(){if(tab)tab.close();status.textContent='Could not copy. Copy your message, then open LinkedIn below.'})
+var form=e.target,status=document.getElementById('status'),button=form.querySelector('button[type="submit"]');
+button.disabled=true;
+status.textContent='Sending...';
+fetch('https://formsubmit.co/ajax/shravankumar.gupta@outlook.com',{
+method:'POST',
+headers:{'Content-Type':'application/json',Accept:'application/json'},
+body:JSON.stringify({name:document.getElementById('name').value,email:document.getElementById('email').value,message:document.getElementById('msg').value,_subject:'New message from your portfolio'})
+}).then(function(r){return r.json()}).then(function(d){
+if(String(d.success)!=='true')throw new Error();
+form.reset();
+status.textContent='Message sent. Thank you.'
+}).catch(function(){
+status.textContent='Could not send. Please email shravankumar.gupta@outlook.com directly.'
+}).then(function(){button.disabled=false})
 });
 </script>
 <script>
