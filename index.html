@@ -78,16 +78,8 @@ h2::before{content:"=# ";color:var(--accent)}
 @media (min-width:701px){nav a:hover:not([aria-current]){background:rgba(127,127,127,.18)}}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:no-preference){@media (min-width:701px){nav a[aria-current]{transform-origin:left center;animation:pop .45s ease-out}}@media (max-width:700px){nav a[aria-current]::before{animation:pop .45s ease-out}}}
-.timeline{list-style:none;padding:0;border-left:2px solid var(--line)}
-.timeline li{position:relative;padding:0 0 32px 24px}
-.timeline li:last-child{padding-bottom:0}
-.timeline li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;background:var(--accent)}
-.timeline li p{margin-top:2px}
 .total{color:var(--muted);margin-bottom:32px}
 .total strong{display:block;color:var(--ink);font-size:clamp(1.8rem,5vw,2.8rem);font-variant-numeric:tabular-nums;line-height:1.3}
-.timeline{margin-left:104px}
-.timeline li::after{content:attr(data-years);position:absolute;right:calc(100% + 18px);top:2px;white-space:nowrap;font:600 .9rem ui-monospace,Consolas,Menlo,monospace;color:var(--accent)}
-@media (max-width:700px){.timeline{margin-left:84px}.timeline li::after{font-size:.75rem;right:calc(100% + 14px);top:4px}}
 dialog{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0 24px 24px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{margin:24px 0 8px}
@@ -178,6 +170,48 @@ form button{margin-top:16px;padding:8px 18px}
 #theme,#theme:hover{transition:none}
 .nophoto{font:700 2.4rem ui-monospace,Consolas,Menlo,monospace}
 .hero-glyph.nophoto::after{content:"SG";display:grid;place-items:center;color:var(--accent)}
+.total{margin-bottom:16px}
+.total strong{font-size:1.6rem}
+.zig{position:relative}
+.zig svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.timeline{list-style:none;padding:0}
+.timeline li{position:relative;width:62%;padding:8px 0;line-height:1.45}
+.timeline li+li{margin-top:12px}
+.timeline li:nth-child(odd){padding-right:28px;text-align:right}
+.timeline li:nth-child(even){margin-left:38%;padding-left:28px}
+.timeline li::before{content:attr(data-years);display:block;font:600 .9rem ui-monospace,Consolas,Menlo,monospace;color:var(--accent)}
+.dot{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);z-index:1}
+li:nth-child(odd) .dot{right:-7px}
+li:nth-child(even) .dot{left:-7px}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.timeline li:nth-child(n){width:auto;margin:0;padding:0;text-align:center;grid-row:1;height:370px;font-size:.92rem}
+.timeline li+li{margin-top:0}
+.timeline li:nth-child(1){grid-column:3}
+.timeline li:nth-child(2){grid-column:2;padding-top:170px}
+.timeline li:nth-child(3){grid-column:1}
+.timeline li:nth-child(n) .dot{left:50%;right:auto;margin-left:-7px;top:210px}
+.timeline li:nth-child(even) .dot{top:145px}
+.zig path:first-child{stroke:#4b5560;stroke-width:22}
+.zig path:last-child{stroke:#fff;stroke-width:2;stroke-dasharray:8 9;stroke-linecap:butt}
+.timeline .dot{width:24px;height:24px;margin-top:-29px;border:0;border-radius:50% 50% 0 50%;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 0 2px var(--bg)}
+.timeline .dot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--bg)}
+.timeline li:nth-child(n) .dot{margin-left:-12px}
+.timeline li:nth-child(n){height:400px}.timeline li:nth-child(2){padding-top:185px}.timeline li:nth-child(n) .dot{top:245px}.timeline li:nth-child(even) .dot{top:155px}
+.road{overflow-x:auto;min-width:0}
+.zig{min-width:600px}
+.timeline li>h3,.timeline li>p{display:none}
+.timeline li:nth-child(n){height:190px;overflow:visible}
+.timeline li:nth-child(2){padding-top:90px}
+.timeline li:nth-child(n) .dot{top:110px}
+.timeline li:nth-child(even) .dot{top:60px}
+.zig{min-width:360px}
+.timeline{gap:6px}
+.co{font:inherit;font-weight:600;padding:2px 4px;border:0;text-decoration:underline dotted;text-underline-offset:4px}
+.co:hover{color:var(--accent)}
+.tip{display:none;position:absolute;left:0;right:0;z-index:5;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:.8rem;pointer-events:none;text-align:center}
+.co:focus-visible+.tip{display:block}
+@media (hover:hover){.co:hover+.tip{display:block}}
+#jx{float:right;margin-top:16px;border:0;font-size:1.3rem}
 </style>
 </head>
 <body>
@@ -211,6 +245,9 @@ form button{margin-top:16px;padding:8px 18px}
     <h2>Experience</h2>
     <div>
     <p class="total">Total experience<strong><span id="xy">5</span> years <span id="xm">5</span> months</strong></p>
+    <div class="road" tabindex="0" role="region" aria-label="Experience roadmap">
+    <div class="zig">
+    <svg aria-hidden="true"><path></path><path></path></svg>
     <ol class="timeline">
       <li data-years="2025–now">
         <h3>Database Engineer</h3>
@@ -231,6 +268,8 @@ form button{margin-top:16px;padding:8px 18px}
         <p class="muted">PostgreSQL and SQL.</p>
       </li>
     </ol>
+    </div>
+    </div>
     </div>
   </section>
   <section class="wrap" id="expertise">
@@ -562,6 +601,50 @@ if(u)document.getElementById('ghinfo').textContent=u.public_repos+' public repos
   home();
   try{if(localStorage.getItem('ropeUsed'))document.getElementById('hint').remove();}catch(e){}
   if(!still.matches){for(var i=1;i<=N;i++)p[i].px-=i*.25;start();}
+})();
+</script>
+<script>
+(function(){
+var box=document.querySelector('.zig'),paths=box.querySelectorAll('path'),items=box.querySelectorAll('li');
+items.forEach(function(li){var i=document.createElement('i');i.className='dot';i.setAttribute('aria-hidden','true');li.appendChild(i)});
+function draw(){
+var o=box.getBoundingClientRect(),p=[].map.call(box.querySelectorAll('.dot'),function(e){
+var r=e.getBoundingClientRect();return [r.left+r.width/2-o.left,e.parentNode.getBoundingClientRect().top-o.top+e.offsetTop+e.offsetHeight/2+17]});
+var w=true,d=w?'M'+[o.width,p[0][1]]+' L'+p[0]:'M'+p[0];
+for(var i=1;i<p.length;i++){var a=p[i-1],c=p[i],x=(a[0]+c[0])/2,y=(a[1]+c[1])/2;d+=w?' C'+[x,a[1]]+' '+[x,c[1]]+' '+c:' C'+[a[0],y]+' '+[c[0],y]+' '+c}
+if(w)d+=' L'+[0,p[p.length-1][1]];
+paths.forEach(function(e){e.setAttribute('d',d)})
+}
+addEventListener('resize',draw);
+if(window.ResizeObserver)new ResizeObserver(draw).observe(box);
+if(document.fonts)document.fonts.ready.then(draw);
+draw()
+})();
+</script>
+<dialog id="job" aria-labelledby="jt">
+  <button type="button" id="jx" aria-label="Close">×</button>
+  <h2 id="jt"></h2>
+  <div id="jb"></div>
+</dialog>
+<script>
+(function(){
+var d=document.getElementById('job');
+document.querySelectorAll('.timeline li').forEach(function(li){
+var role=li.querySelector('h3'),ps=li.querySelectorAll(':scope>p');
+var b=document.createElement('button'),t=document.createElement('span');
+b.type='button';b.className='co';b.textContent=ps[0].textContent;b.setAttribute('aria-haspopup','dialog');
+t.className='tip';t.textContent=role.textContent+' · '+ps[1].textContent;
+li.appendChild(b);li.appendChild(t);
+b.addEventListener('click',function(){
+document.getElementById('jt').textContent=role.textContent;
+var body=document.getElementById('jb');
+body.textContent='';
+ps.forEach(function(x){body.appendChild(x.cloneNode(true))});
+d.showModal()
+})
+});
+document.getElementById('jx').addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()})
 })();
 </script>
 </body>
