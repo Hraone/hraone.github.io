@@ -232,12 +232,172 @@ footer{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 #theme{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #theme:active{cursor:grabbing;opacity:1}
 #theme::after{content:"";position:absolute;inset:-12px -6px}
-#stat{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 18px;font:500 .8rem ui-monospace,Consolas,Menlo,monospace;color:var(--muted)}
+#stat{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 18px;font:500 .8rem ui-monospace,Consolas,Menlo,monospace;color:var(--muted)}
 #stat b{font-weight:600;color:var(--accent)}
 @media (max-width:700px){#stat{font-size:.7rem;flex-direction:column;align-items:flex-end}#stat .wide{display:none}}
 </style>
+<script>try{if(!localStorage.getItem('introSeen')&&!location.hash)document.documentElement.classList.add('gated')}catch(e){}</script>
+<style>
+#gate{display:none}
+html.gated{overflow:hidden;scroll-snap-type:none}
+html.gated #gate{display:block;position:fixed;inset:0;z-index:100;color:#b8c2cc;font:500 .9rem ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;overflow:hidden}
+#gate .half{position:absolute;left:0;right:0;height:50.5%;background:#0b0e11;transition:transform .85s cubic-bezier(.76,0,.24,1);will-change:transform}
+#gate .half.a{top:0}#gate .half.b{bottom:0}
+#gate.open .half.a{transform:translateY(-100%);border-bottom:2px solid #e8f4ff}
+#gate.open .half.b{transform:translateY(100%);border-top:2px solid #e8f4ff}
+#stage{position:absolute;inset:0;transition:opacity .35s ease}
+#gate.open #stage{opacity:0;pointer-events:none}
+#gate svg{display:block;overflow:visible}
+#gw{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;fill:none}
+#gate button{position:absolute;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#gate #skip{top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5;padding:10px;opacity:.75}
+#gate #gp{left:0;top:0;will-change:transform;width:120px;height:56px;z-index:2;touch-action:none;cursor:grab}
+#gate #gs{width:84px;height:84px;z-index:3}
+#gled{fill:#e0a020;animation:led 1s steps(1) infinite}
+#gate.near #gled{animation:none}
+#gate.linked #gled{fill:#2fbf5b;animation:none}
+@keyframes led{50%{opacity:.2}}
+#glog{position:absolute;left:clamp(16px,8vw,120px);right:16px;top:14%;white-space:pre-line;line-height:1.9;margin:0;pointer-events:none}
+#replay{font:inherit;color:var(--muted);background:none;border:0;padding:0;margin-left:16px;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#gled{animation:none}#gate .half,#stage{transition:none}}
+</style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Connect to enter the portfolio">
+<div class="half a"></div><div class="half b"></div>
+<div id="stage">
+<button id="skip" type="button">skip → portfolio</button>
+<p id="glog" role="status">eth0: NO CARRIER
+drag the cable into the port, or tap it</p>
+<svg id="gw" aria-hidden="true"><path id="gc" stroke="#2f5e8c" stroke-width="9" stroke-linecap="round"/><path id="gh" stroke="#8db8e2" stroke-width="2" opacity=".5"/><circle id="gd" r="7" fill="#e8f4ff" opacity="0"/></svg>
+<button id="gp" type="button" aria-label="Plug in the Ethernet cable"><svg width="120" height="56" viewBox="0 0 120 56"><rect x="1" y="12" width="54" height="32" rx="3" fill="#cfd8e3" fill-opacity=".85" stroke="#7d8896"/><path d="M3 18h18M3 22h18M3 26h18M3 30h18M3 34h18M3 38h18" stroke="#d99a1b" stroke-width="2"/><path d="M24 12l4-8h30v8z" fill="#aab5c2" stroke="#7d8896"/><path d="M55 9h30l33 12v14l-33 12H55z" fill="#2f5e8c"/><path d="M90 14v28M98 17v22M106 20v16" stroke="#0b0e11" stroke-opacity=".45" stroke-width="3"/></svg></button>
+<button id="gs" type="button" aria-label="Ethernet port: connect"><svg width="84" height="84" viewBox="0 0 84 84"><rect x="1" y="8" width="8" height="68" rx="2" fill="#3a444f"/><rect x="9" y="14" width="56" height="56" rx="4" fill="#1b2128" stroke="#59636e"/><rect x="62" y="9" width="10" height="66" rx="3" fill="#2a323b" stroke="#59636e"/><rect x="68" y="23" width="4" height="38" fill="#030405"/><circle cx="5" cy="14" r="2" fill="#8b96a2"/><circle cx="5" cy="70" r="2" fill="#8b96a2"/><circle id="gled" cx="52" cy="23" r="4"/></svg></button>
+</div>
+</div>
+<script>
+(function(){
+var root=document.documentElement,g=document.getElementById('gate');
+function $(i){return document.getElementById(i)}
+var plug=$('gp'),sock=$('gs'),log=$('glog'),cord=$('gc'),hi=$('gh'),dot=$('gd');
+var still=matchMedia('(prefers-reduced-motion: reduce)');
+var x,y,vx=0,vy=0,sag=90,sv=0,drag=false,moved=false,state='idle',ox=0,oy=0,sx=0,sy=0,typed='',timers=[],idle;
+var others=function(){return document.querySelectorAll('body>header,body>main,body>footer')};
+function port(){return {x:innerWidth*(innerWidth<700?.18:.24),y:innerHeight*.6}}
+function rest(){return {x:Math.max(port().x+54,Math.min(innerWidth*.52,innerWidth-140)),y:innerHeight*.72}}
+var last=0,from=null;
+function ease(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2}
+function frame(t){
+if(!root.classList.contains('gated'))return;
+var dt=last?Math.min((t-last)/16.7,3):1,f=1-Math.pow(.84,dt),s=port();
+last=t;
+if(from){
+var n=performance.now()-from.t,a=ease(Math.min(n/380,1)),c=ease(Math.max(0,Math.min((n-380)/170,1)));
+x=from.x+(s.x+62-from.x)*a-76*c;y=from.y+(s.y-from.y)*a
+}else if(!drag){
+var to=rest();
+if(!still.matches)to.y+=Math.sin(t/1100)*3;
+x+=(to.x-x)*f;y+=(to.y-y)*f
+}
+sag+=((drag?110:80)-sag)*f*.5;
+var ax=x+116,ex=innerWidth+30,ey=innerHeight*.5;
+var d='M'+ax+' '+y+' C'+(ax+(ex-ax)*.4)+' '+(y+sag*.3)+' '+(ex-(ex-ax)*.4)+' '+(Math.max(y,ey)+sag*1.6)+' '+ex+' '+ey;
+cord.setAttribute('d',d);hi.setAttribute('d',d);
+plug.style.transform='translate('+x+'px,'+(y-28)+'px)';
+sock.style.left=(s.x-42)+'px';sock.style.top=(s.y-42)+'px';
+requestAnimationFrame(frame)
+}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function close(){
+timers.forEach(clearTimeout);clearTimeout(idle);
+root.classList.remove('gated');g.classList.remove('open','linked','near');
+others().forEach(function(e){e.inert=false});
+removeEventListener('keydown',key);
+dispatchEvent(new Event('resize'))
+}
+function seen(){try{localStorage.setItem('introSeen','1')}catch(e){}}
+function light(){
+var b=$('theme');
+root.dataset.theme='light';
+try{localStorage.setItem('theme','light')}catch(e){}
+b.setAttribute('aria-checked','true');b.title='Switch to dark mode'
+}
+function reveal(){
+if(state==='open')return;
+state='open';timers.forEach(clearTimeout);
+if(still.matches){close();return}
+g.classList.add('open');later(close,900)
+}
+function say(t){log.textContent+='\n'+t}
+function connect(){
+if(state!=='idle')return;
+state='boot';drag=false;clearTimeout(idle);seen();light();
+if(still.matches){reveal();return}
+from={x:x,y:y,t:performance.now()};
+later(function(){g.classList.add('linked')},550);
+later(function(){
+var len=cord.getTotalLength(),start=performance.now();
+dot.setAttribute('opacity','1');
+(function run(t){
+var k=Math.max(0,Math.min((t-start)/600,1)),q=cord.getPointAtLength(len*k);
+dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);
+if(k<1)requestAnimationFrame(run);else dot.setAttribute('opacity','0')
+})(start)
+},600);
+log.textContent='Detecting physical connection...';
+['Ethernet link established.','guest@shravan:~$ connect','no password needed. welcome.','Loading portfolio modules...','Connection established.'].forEach(function(m,i){later(function(){say(m)},320*(i+1)+250)});
+later(reveal,2600)
+}
+function key(e){
+if(e.key==='Escape'){seen();close();return}
+if(state==='boot'){reveal();return}
+if(e.key.length===1){
+typed=(typed+e.key.toLowerCase()).slice(-6);
+if(typed==='whoami')say('guest. the owner is inside.');
+if(typed==='select')say('(1 row) Shravan | Database Engineer')
+}
+}
+function open(){
+state='idle';typed='';from=null;last=0;dot.setAttribute('opacity','0');
+log.textContent='eth0: NO CARRIER\ndrag the cable into the port, or tap it';
+root.classList.add('gated');scrollTo(0,0);
+others().forEach(function(e){e.inert=true});
+var r=rest();x=r.x;y=r.y;vx=vy=0;
+addEventListener('keydown',key);
+idle=setTimeout(function(){say('waiting for carrier…')},7000);
+requestAnimationFrame(frame)
+}
+plug.addEventListener('pointerdown',function(e){
+if(e.button||state!=='idle')return;
+drag=true;moved=false;sx=e.clientX;sy=e.clientY;ox=x-sx;oy=y-sy;
+plug.setPointerCapture(e.pointerId)
+});
+plug.addEventListener('pointermove',function(e){
+if(!drag)return;
+if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)moved=true;
+if(!moved)return;
+x=e.clientX+ox;y=e.clientY+oy;
+var s=port();g.classList.toggle('near',Math.hypot(x-s.x,y-s.y)<110)
+});
+function up(){
+if(!drag)return;
+drag=false;
+var s=port();g.classList.remove('near');
+if(moved&&Math.hypot(x-s.x,y-s.y)<70)connect()
+}
+plug.addEventListener('pointerup',up);
+plug.addEventListener('pointercancel',up);
+plug.addEventListener('click',function(e){if(!moved||!e.detail)connect()});
+sock.addEventListener('click',connect);
+$('skip').addEventListener('click',function(){seen();close()});
+document.addEventListener('DOMContentLoaded',function(){
+var again=document.createElement('button');
+again.id='replay';again.type='button';again.textContent='replay intro';
+again.addEventListener('click',open);
+document.querySelector('footer').appendChild(again);
+if(root.classList.contains('gated'))open()
+});
+})();
+</script>
 <header class="wrap">
   <strong class="brand-hook">
     Shravan Kumar Gupta
