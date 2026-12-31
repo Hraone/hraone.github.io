@@ -203,6 +203,16 @@ section{position:relative;border-top:0}
 section::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
 @media (min-width:701px){section::before{left:-180px}}
 @media (max-width:700px){#experience .total strong{display:block;margin:0}}
+#projects>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+#projects .group{grid-column:1/-1;margin:12px 0 0}
+#projects article{margin:0;padding:0;border:0;display:grid}
+#projects article>*{display:none}
+#projects article>.card{width:100%;grid-column:auto;display:flex;min-height:88px;border-radius:0}
+#projects .card h4{font-weight:600}
+@media (max-width:700px){#projects>div{grid-template-columns:minmax(0,1fr)}}
+#pb p+p{margin-top:16px}
+#proj h2{margin-right:40px}
+#px{float:right;margin-top:16px;border:0;font-size:1.3rem}
 </style>
 <script>try{if(!localStorage.getItem('introSeen')&&!location.hash)document.documentElement.classList.add('gated')}catch(e){}</script>
 <style>
@@ -688,6 +698,31 @@ else if(!e[0].isIntersecting)box.classList.remove('go')
 var h=document.querySelector('header');
 function fit(){document.documentElement.style.scrollPaddingTop=(h.offsetHeight-1)+'px'}
 addEventListener('resize',fit);addEventListener('load',fit);fit()
+})();
+</script>
+<dialog id="proj" aria-labelledby="pt">
+  <button type="button" id="px" aria-label="Close">×</button>
+  <h2 id="pt"></h2>
+  <div id="pb"></div>
+</dialog>
+<script>
+(function(){
+var d=document.getElementById('proj');
+document.querySelectorAll('#projects article').forEach(function(a){
+var h=a.querySelector('h4'),rest=[].slice.call(a.children).filter(function(x){return x!==h});
+var b=document.createElement('button');
+b.type='button';b.className='card';b.setAttribute('aria-haspopup','dialog');
+b.appendChild(h.cloneNode(true));a.appendChild(b);
+b.addEventListener('click',function(){
+document.getElementById('pt').textContent=h.textContent;
+var body=document.getElementById('pb');
+body.textContent='';
+rest.forEach(function(x){body.appendChild(x.cloneNode(true))});
+d.showModal()
+})
+});
+document.getElementById('px').addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()})
 })();
 </script>
 </body>
